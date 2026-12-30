@@ -4,6 +4,8 @@ import { summarize, summarizeMeso } from '#shared/stats.js';
 import { mesoText } from '#shared/meso.js';
 const { ui, db, allLogs, allMeso, save } = useBook();
 const now = thisWeek();
+const base = useRuntimeConfig().app.baseURL;
+const crystals = ref([['weekly', '週王結晶石'], ['monthly', '月王結晶石']]);
 const all = computed(() => [...allLogs.value, ...allMeso.value]);
 const years = computed(() => [...new Set([...all.value.map((l) => yearOf(l.period)), yearOf(now), '2027'])].sort().reverse());
 const year = computed({ get: () => ui.year || yearOf(now), set: (v) => { ui.year = v; } });
@@ -22,7 +24,7 @@ function go(w) { ui.week = w; navigateTo('/'); }
 
 <template>
   <div class="bar"><h2>{{ year }}年</h2><select id="year" v-model="year" aria-label="年份"><option v-for="y in years" :key="y">{{ y }}</option></select><CharSelect /><label><input id="only" v-model="only" type="checkbox"> 只計算★重點物品</label></div>
-  <div class="card" id="income"><h3>結晶石收入</h3>
+  <div class="card" id="income"><h3 class="cr">結晶石收入<img v-for="[k, t] in crystals" :key="k" :src="`${base}img/crystal/${k}.png`" :alt="t" :title="t" @error="crystals = crystals.filter((x) => x[0] !== k)"></h3>
     <template v-if="meso.chars.length">
       <p class="sum"><b>{{ mesoText(meso.total) }}</b> 億</p>
       <table class="tb"><thead><tr><th>角色</th><th class="n">總收入</th><th class="n">平均每週</th><th class="n">已填</th></tr></thead><tbody><tr v-for="c in meso.chars" :key="c.char"><td>{{ db.chars[c.char]?.name }}</td><td class="n"><b>{{ mesoText(c.sum) }}億</b></td><td class="n">{{ mesoText(c.sum / c.weeks, 2) }}億</td><td class="n">{{ c.weeks }}週</td></tr></tbody></table>
