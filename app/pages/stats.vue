@@ -6,7 +6,7 @@ const { ui, db, allLogs, allMeso, save } = useBook();
 const now = thisWeek();
 const all = computed(() => [...allLogs.value, ...allMeso.value]);
 const years = computed(() => [...new Set([...all.value.map((l) => yearOf(l.period)), yearOf(now), '2027'])].sort().reverse());
-const year = computed({ get: () => ui.year || (all.value.some((l) => yearOf(l.period) === '2027') ? '2027' : yearOf(now)), set: (v) => { ui.year = v; } });
+const year = computed({ get: () => ui.year || yearOf(now), set: (v) => { ui.year = v; } });
 const stars = computed(() => new Set(db.value.settings.star));
 const only = computed({ get: () => ui.only ?? stars.value.size > 0, set: (v) => { ui.only = v; } });
 const list = computed(() => (ui.char ? allLogs.value.filter((l) => l.char === ui.char) : allLogs.value));
