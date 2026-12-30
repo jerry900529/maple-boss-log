@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== 週王掉落紀錄 =====
+    // 必須是Google登入（舊撿寶頁的匿名帳號不算）
+    function google() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function me() { return request.auth.uid; }
+    function team(id) { return get(/databases/$(database)/documents/teams/$(id)).data; }
+    function teamAfter(id) { return getAfter(/databases/$(database)/documents/teams/$(id)).data; }
+
+    // 個人資料：只有本人能讀寫
+    match /users/{uid} {
+      allow read, write: if google() && me() == uid;
+      match /weeks/{period} { allow read, write: if google() && me() == uid; }
+    }
+
+    // 撿寶隊伍：隊長能改，被同意的人只能看
+    match /teams/{id} {
+      allow read: if google() && (resource.data.owner == me() || me() in resource.data.viewers);
+      allow create: if google() && request.resource.data.owner == me() && request.resource.data.viewers == [];
+      allow update: if google() && resource.data.owner == me() && request.resource.data.owner == me()
+        && request.resource.data.viewers is list && request.resource.data.viewers.size() <= 50;
+      allow delete: if google() && resource.data.owner == me();
+
+      // 申請查看：只有申請人和隊長看得到；Email必須是本人登入的那個
+      match /requests/{uid} {
+        allow read, delete: if google() && (me() == uid || team(id).owner == me());
+        allow create, update: if google() && me() == uid
+          && request.resource.data.keys().hasOnly(['name', 'email', 'char', 'at'])
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.name is string && request.resource.data.name.size() <= 100
+          && request.resource.data.char is string && request.resource.data.at is int
+          && exists(/databases/$(database)/documents/charTeams/$(request.resource.data.char)/teams/$(id));
+      }
+    }
+
+    // 角色→隊伍編號的對照，只用來得知「有隊伍加入了這隻角色」，不含隊伍內容
+    match /charTeams/{key}/teams/{id} {
+      allow read: if google();
+      allow create, update: if google() && teamAfter(id).owner == me() && request.resource.data.keys().hasOnly(['on']);
+      allow delete: if google() && team(id).owner == me();
+    }
+
+    // ===== 以下是MS舊撿寶頁，保持原樣 =====
+
+    match /passwords/{p} {
+      allow read, write: if false;
+    }
+
+    match /members/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['pass'])
+        && request.resource.data.pass is string
+        && exists(/databases/$(database)/documents/passwords/$(request.resource.data.pass));
+      allow update, delete: if false;
+    }
+
+    match /items/{itemId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && itemId in ['life-grindstone', 'dark-box', 'life-box', 'white-jade-box', 'faith-grindstone', 'eternal-box']
+        && request.resource.data.keys().hasOnly(['next'])
+        && request.resource.data.next is int
+        && request.resource.data.next >= 0
+        && request.resource.data.next < 3;
+      allow delete: if false;
+    }
+  }
+}

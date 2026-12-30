@@ -1,0 +1,17 @@
+{
+  "name": "maple-boss-log",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --port 3200 --host 127.0.0.1",
+    "generate": "nuxt generate",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
+  }
+}
