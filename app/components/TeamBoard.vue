@@ -27,11 +27,11 @@ function choose(i, id) {
       <div class="now"><CharFace :c="who(turn(i))" /><div><span class="mute small">這次輪到</span><b>{{ who(turn(i)).name }}</b></div></div>
       <template v-if="sort.id === i.id">
         <p class="small" role="status">{{ sort.seq.length ? `第${sort.seq.length + 1}位是誰？` : '點選第一個撿的人' }}</p>
-        <div class="ord" role="group" :aria-label="`選擇${i.n}的撿取順序`"><button v-for="id in i.order" :key="id" type="button" class="chip" :class="{ on: sort.seq.includes(id) }" :disabled="sort.seq.includes(id)" :data-choose="`${i.n}|${id}`" @click="choose(i, id)">{{ sort.seq.includes(id) ? `${sort.seq.indexOf(id) + 1}. ` : '' }}{{ who(id).name }}</button></div>
+        <div class="ord" role="group" :aria-label="`選擇${i.n}的撿取順序`"><button v-for="id in i.order" :key="id" type="button" class="chip" :class="[`c${who(id).k}`, { on: sort.seq.includes(id) }]" :disabled="sort.seq.includes(id)" :data-choose="`${i.n}|${id}`" @click="choose(i, id)">{{ sort.seq.includes(id) ? `${sort.seq.indexOf(id) + 1}. ` : '' }}{{ who(id).name }}</button></div>
         <button type="button" class="btn act" @click="sort = { id: '', seq: [] }">取消</button>
       </template>
       <template v-else>
-      <div class="ord" role="group" :aria-label="team.ro ? `${i.n}的順序` : `${i.n}的順序，點名字可以改成輪到誰`"><button v-for="(id, k) in i.order" :key="id" type="button" class="chip" :class="{ on: id === turn(i) }" :aria-pressed="id === turn(i)" :disabled="team.ro" :data-point="`${i.n}|${id}`" @click="point(i, who(id))">{{ k + 1 }}. {{ who(id).name }}</button></div>
+      <div class="ord" role="group" :aria-label="team.ro ? `${i.n}的順序` : `${i.n}的順序，點名字可以改成輪到誰`"><button v-for="(id, k) in i.order" :key="id" type="button" class="chip" :class="[`c${who(id).k}`, { on: id === turn(i) }]" :aria-pressed="id === turn(i)" :disabled="team.ro" :data-point="`${i.n}|${id}`" @click="point(i, who(id))">{{ k + 1 }}. {{ who(id).name }}</button></div>
       <button v-if="!team.ro && i.order.length > 1" type="button" class="btn pri" :data-take="i.n" @click="take(i)">已撿取，換下一位</button>
       <button v-if="!team.ro && i.order.length > 1" type="button" class="btn" :data-sort="i.n" @click="sort = { id: i.id, seq: [] }">選誰先撿</button>
       </template>
