@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-30（十五）
+- 修改：README只保留網站簡介、資料儲存說明與網址。
+- 原因：公開頁面保持簡潔。
+
 ## 2026-12-30（十四）
 - 新增：`.github/workflows/deploy.yml`，推送到`main`後自動測試並部署到GitHub Pages。
 - 原因：正式上線。
